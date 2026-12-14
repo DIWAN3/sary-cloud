@@ -1,22 +1,23 @@
 # SARY CLOUD 1.4.0
 
-Multilingual Discord server management platform (Arabic, English, Spanish).
+A multilingual Discord server management platform with Arabic, English and Spanish interfaces.
 
-## Template catalogue
-- 20 templates: 12 Free and 8 PRO.
-- 67 categories, 248 channels and 102 suggested roles.
-- Free plan: 12 common-use templates, up to 2 servers, 50 activity records.
-- PRO plan: all 20 templates, up to 10 servers, 500 activity records.
-- Currency: Jordanian Dinar (JOD).
+## What's included
+- 20 real Discord server templates: **12 Free and 8 PRO**.
+- 67 categories, 248 channels and 102 suggested roles across the catalogue.
+- Discord OAuth login and server picker restricted to guild owners and users with the Administrator permission.
+- Interactive dashboard, template search/filter/details, localized content, welcome-message preview and activity logs.
+- Primary currency: **Jordanian Dinar (JOD)**.
+- PostgreSQL persistence, Stripe subscription checkout and webhook endpoint.
+- Render Blueprint for hosted deployment.
 
-## Repository deployment
-The full application source is stored in `sary-cloud-source.zip`. The root Render Blueprint extracts it during its build step and installs the Node dependencies.
+## Deploy
+Use **New → Blueprint** in Render and connect this repository:
+https://github.com/DIWAN3/sary-cloud
 
-1. In Render, select **New → Blueprint**.
-2. Connect this repository: https://github.com/DIWAN3/sary-cloud
-3. Set the Discord OAuth and bot environment variables in the Render dashboard.
-4. Add the Render callback URL to Discord Developer Portal → OAuth2 Redirects.
+See [DEPLOY.md](DEPLOY.md) for Discord OAuth, environment variables, PostgreSQL and optional Stripe configuration.
 
-Do not commit `.env`, bot tokens, Discord client secrets, Stripe keys, or session secrets.
+The application source is packaged into base64 chunks under `source/`. The root Render build command recombines the chunks, extracts the source archive and installs the Node dependencies. This lets GitHub hold the complete application source without committing secrets.
 
-See `DEPLOY.md` for setup notes. The source archive can also be downloaded from the repository and extracted locally.
+## Security
+Never commit `.env`, Discord bot tokens, Discord OAuth client secrets, Stripe private keys or session secrets. Configure them as environment variables in Render.
