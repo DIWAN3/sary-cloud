@@ -215,15 +215,28 @@
     if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
   }
 
+  function renderPublicTemplates() {
+    const grid = qs('#publicTemplateGrid');
+    if (!grid || !publicTemplatesCache.length) return;
+    const term = (qs('#templateSearch')?.value || '').trim().toLocaleLowerCase();
+    const filtered = publicTemplatesCache.filter(item => {
+      const planOk = templateFilter === 'all' || item.plan === templateFilter;
+      const text = `${item.name} ${item.description}`.toLocaleLowerCase();
+      return planOk && (!term || text.includes(term));
+    });
+    grid.innerHTML = filtered.map(item => `<article class="template-preview-card reveal-card"><span>${escapeHtml(item.icon)}</span><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.description)}</p><div class="template-meta">${item.categoryCount} ${escapeHtml(t('categoryCount'))} · ${item.channelCount} ${escapeHtml(t('channelCount'))} · ${item.roleCount} ${escapeHtml(t('roleCount'))}</div><small class="plan-pill ${item.plan === 'pro' ? 'pro-pill' : 'free-pill'}">${item.plan === 'pro' ? 'PRO' : escapeHtml(t('freeLabel'))}</small><button class="button button-ghost button-small full-width" data-public-preview="${escapeHtml(item.id)}">${escapeHtml(t('preview'))}</button></article>`).join('');
+    if (!filtered.length) grid.innerHTML = `<div class="empty-state">${escapeHtml(t('noTemplateResults'))}</div>`;
+    grid.querySelectorAll('[data-public-preview]').forEach(button => button.addEventListener('click', () => openTemplateDetails(publicTemplatesCache.find(item => item.id === button.dataset.publicPreview))));
+    observeReveal(grid);
+    updateFilterButtons();
+  }
+
   async function loadPublicTemplates() {
     const grid = qs('#publicTemplateGrid');
     if (!grid) return;
     try {
       publicTemplatesCache = await request(`/api/public/templates?lang=${language}`);
-      const items = publicTemplatesCache;
-      grid.innerHTML = items.map(item => `<article class="template-preview-card reveal-card"><span>${escapeHtml(item.icon)}</span><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.description)}</p><div class="template-meta">${item.categoryCount} ${escapeHtml(t('categoryCount'))} · ${item.channelCount} ${escapeHtml(t('channelCount'))} · ${item.roleCount} ${escapeHtml(t('roleCount'))}</div><small class="plan-pill ${item.plan === 'pro' ? 'pro-pill' : 'free-pill'}">${item.plan === 'pro' ? 'PRO' : escapeHtml(t('freeLabel'))}</small><button class="button button-ghost button-small full-width" data-public-preview="${escapeHtml(item.id)}">${escapeHtml(t('preview'))}</button></article>`).join('');
-      grid.querySelectorAll('[data-public-preview]').forEach(button => button.addEventListener('click', () => openTemplateDetails(publicTemplatesCache.find(item => item.id === button.dataset.publicPreview))));
-      observeReveal(grid);
+      renderPublicTemplates();
     } catch (error) { /* Static fallback cards remain visible when opened without the backend. */ }
   }
 
@@ -405,6 +418,10 @@
     loadDashboard();
   }
   if (document.body.dataset.page === 'pricing') qs('#checkoutBtn')?.addEventListener('click', checkout);
+  if (document.body.dataset.page === 'templates') {
+    qs('#templateSearch')?.addEventListener('input', event => { templateSearch = event.target.value; renderPublicTemplates(); });
+    document.querySelectorAll('[data-template-filter]').forEach(button => button.addEventListener('click', () => { templateFilter = button.dataset.templateFilter; renderPublicTemplates(); }));
+  }
   if (['home','templates'].includes(document.body.dataset.page)) loadPublicTemplates();
   document.querySelectorAll('[data-dialog-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog')?.close()));
   observeReveal();
