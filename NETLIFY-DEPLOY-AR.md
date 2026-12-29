@@ -17,7 +17,7 @@
 
 1. افتح Render واختر **New → Blueprint**.
 2. اربط المستودع نفسه: https://github.com/DIWAN3/sary-cloud
-3. اختر الفرع `main) وطبّق Blueprint الموجود في `render.yaml`.
+3. اختر الفرع `main` وطبّق Blueprint الموجود في `render.yaml`.
 4. انتظر حتى تنشأ خدمة Node.js وقاعدة PostgreSQL وتصبح خدمة API جاهزة.
 5. احتفظ بعنوان خدمة Render، مثل `https://YOUR-SARY-CLOUD.onrender.com`.
 
