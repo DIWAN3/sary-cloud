@@ -380,7 +380,7 @@
 
   document.querySelectorAll('[data-language]').forEach(select => select.addEventListener('change', async () => {
     applyLanguage(select.value);
-    if (document.body.dataset.page === 'home') loadPublicTemplates();
+    if (['home','templates'].includes(document.body.dataset.page)) loadPublicTemplates();
     updateWelcomePreview();
     if (document.body.dataset.page === 'dashboard' && me) {
       try {
