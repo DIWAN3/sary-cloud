@@ -405,7 +405,7 @@
     loadDashboard();
   }
   if (document.body.dataset.page === 'pricing') qs('#checkoutBtn')?.addEventListener('click', checkout);
-  if (document.body.dataset.page === 'home') loadPublicTemplates();
+  if (['home','templates'].includes(document.body.dataset.page)) loadPublicTemplates();
   document.querySelectorAll('[data-dialog-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog')?.close()));
   observeReveal();
   updateWelcomePreview();
