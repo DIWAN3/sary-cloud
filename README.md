@@ -3,21 +3,29 @@
 A multilingual Discord server management platform with Arabic, English and Spanish interfaces.
 
 ## What's included
-- 20 real Discord server templates: **12 Free and 8 PRO**.
+- 20 Discord server templates: **12 Free and 8 PRO**.
 - 67 categories, 248 channels and 102 suggested roles across the catalogue.
-- Discord OAuth login and server picker restricted to guild owners and users with the Administrator permission.
-- Interactive dashboard, template search/filter/details, localized content, welcome-message preview and activity logs.
+- Discord OAuth login and a server picker restricted to guild owners and users with the Administrator permission.
+- Interactive dashboard, template search/filter/details, localized content, welcome-message settings and activity logs.
 - Primary currency: **Jordanian Dinar (JOD)**.
-- PostgreSQL persistence, Stripe subscription checkout and webhook endpoint.
-- Render Blueprint for hosted deployment.
+- PostgreSQL persistence and optional Stripe subscription checkout/webhook.
+
+## Hosting architecture
+- **Netlify** hosts the public website from `netlify-site/`.
+- A Netlify Function proxies `/api/*`, `/auth/*`, `/webhooks/*` and `/health` to the backend on the same site origin.
+- **Render** runs the persistent Node.js API and Discord Gateway bot process, plus PostgreSQL.
+- Discord and database secrets stay on the backend host. The browser never receives the Bot Token or OAuth Client Secret.
+
+This split keeps the website on Netlify while the Discord Gateway connection remains on a persistent Node service.
 
 ## Deploy
-Use **New → Blueprint** in Render and connect this repository:
-https://github.com/DIWAN3/sary-cloud
+1. Connect this repository to Netlify. The root `netlify.toml` configures the site automatically.
+2. Deploy the backend and PostgreSQL using the existing Render Blueprint in `render.yaml`.
+3. Set `SARY_API_ORIGIN` in Netlify to the Render backend origin.
+4. Set `APP_URL` and `DISCORD_REDIRECT_URI` on Render to the final Netlify URL.
+5. Add the exact Discord OAuth callback URL in Discord Developer Portal.
 
-See [DEPLOY.md](DEPLOY.md) for Discord OAuth, environment variables, PostgreSQL and optional Stripe configuration.
-
-The application source is packaged into base64 chunks under `source/`. The root Render build command recombines the chunks, extracts the source archive and installs the Node dependencies. This lets GitHub hold the complete application source without committing secrets.
+See [NETLIFY-DEPLOY-AR.md](NETLIFY-DEPLOY-AR.md) for the complete Arabic setup guide and [DEPLOY.md](DEPLOY.md) for backend configuration.
 
 ## Security
-Never commit `.env`, Discord bot tokens, Discord OAuth client secrets, Stripe private keys or session secrets. Configure them as environment variables in Render.
+Never commit `.env`, Discord Bot Tokens, Discord OAuth Client Secrets, Stripe private keys or session secrets. Configure them as runtime environment variables on the backend host. Set `SARY_API_ORIGIN` in Netlify's Environment Variables UI, not in frontend code.
